@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>RefHive Login</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      color: white;
+    }
+
+    .logo span {
+      color: #22c55e;
+    }
+
+    /* Popup */
+    .modal {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      opacity: 0.95;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-box {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 10px;
+      text-align: center;
+      width: 280px;
+    }
+
+    input, select {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      background: #22c55e;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0dbb4d;
+    }
+
+    span {
+      color: #22c55e;
+      cursor: pointer;
+    }
+
+    /* Main content */
+    #mainContent {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      color: black;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- POPUP -->
+<div class="modal" id="authModal">
+  <div class="modal-box">
+
+    <h1>
+      <img src="favicon.svg" height="23px">
+      Ref<span>Hive</span>
+    </h1>
+
+    <h2 id="title">Login</h2>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <!-- EXTRA FIELDS (only for signup) -->
+<div id="extraFields" style="display:none;">
+  <input type="text" id="firstName" placeholder="First Name">
+  <input type="text" id="lastName" placeholder="Last Name">
+
+  <select id="gender">
+    <option value="">Select Gender</option>
+    <option>Male</option>
+    <option>Female</option>
+    <option>Other</option>
+  </select>
+
+  <input type="date" id="dob">
+</div>
+    <button onclick="handleAuth()">Login</button>
+
+    <p id="switchText">
+      Don't have an account?
+      <span onclick="switchForm()">Sign Up</span>
+    </p>
+
+  </div>
+</div>
+
+<script>
+    let isLogin = true;
+
+// get users from localStorage OR create empty array
+let users = JSON.parse(localStorage.getItem("users")) || [];
+
+// switch login/signup
+function switchForm() {
+  isLogin = !isLogin;
+
+  document.getElementById("title").innerText = isLogin ? "Login" : "Sign Up";
+  document.querySelector("button").innerText = isLogin ? "Login" : "Sign Up";
+
+  document.getElementById("extraFields").style.display = isLogin ? "none" : "block";
+
+  document.getElementById("switchText").innerHTML = isLogin
+    ? `Don't have an account? <span onclick="switchForm()">Sign Up</span>`
+    : `Already have an account? <span onclick="switchForm()">Login</span>`;
+}
+// main function
+function handleAuth() {
+  let username = document.getElementById("username").value;
+  let password = document.getElementById("password").value;
+
+  if (username === "" || password === "") {
+    alert("Please enter all the fields");
+    return;
+  }
+
+  if (isLogin) {
+    // LOGIN
+    let found = users.find(user => 
+      user.username === username && user.password === password
+    );
+
+    if (found) {
+        localStorage.setItem("currentUser", username);
+        localStorage.setItem("isLoggedIn", "true");
+        
+        window.location.href = "index.html";
+
+    } else {
+      alert("Wrong username or password!!");
+    }
+
+  } 
+ else {
+
+  // SIGN UP
+
+  let firstName = document.getElementById("firstName").value;
+  let lastName = document.getElementById("lastName").value;
+  let gender = document.getElementById("gender").value;
+  let dob = document.getElementById("dob").value;
+
+  if (firstName === "" || lastName === "" || gender === "" || dob === "") {
+    alert("Please fill all the signup fields");
+    return;
+  }
+
+  let exists = users.find(user => user.username === username);
+
+  if (exists) {
+    alert("User already exists!!");
+  } 
+  else {
+    users.push({
+      username,
+      password,
+      firstName,
+      lastName,
+      gender,
+      dob
+    });
+
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Signup successful! Now login");
+    switchForm();
+  }
+}
+}
+
+// enter website
+function enterSite() {
+  document.getElementById("mainContent").style.display = "block";
+}
+</script>
+</body>
+</html>
